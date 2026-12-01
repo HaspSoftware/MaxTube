@@ -76,7 +76,7 @@ on:
        default: false
 
       enable_ytpf:
-       description: "Integrate YTPlaybackFix (MaxTube)"
+       description: "Integrate YTPlaybackFix, my tweak (MaxTube)"
        type: boolean
        required: true
        default: false
@@ -118,7 +118,7 @@ on:
         default: false
 
       enable_ytgifbar:
-        description: "NEW! Integrate YTGIFBar (MaxTube)"
+        description: "Integrate YTGIFBar (MaxTube)"
         type: boolean
         required: true
         default: false
@@ -137,7 +137,7 @@ on:
 
       display_name:
         description: "App Name (Optional)"
-        default: "YouTube"
+        default: "Vural♾️Ümran"
         required: true
         type: string
 
@@ -202,7 +202,7 @@ jobs:
       - name: Hide sensitive inputs
         uses: levibostian/action-hide-sensitive-inputs@v1
         with:
-          exclude_inputs: bundle_id,display_name,enable_demc,enable_ryd,enable_ytabc,enable_youpip,enable_yq,enable_ytuhd,enable_ytweaks,enable_gonerino,enable_youspeed,enable_ytlcm,enable_VolumeBoostYT,enable_YouGetCaption,enable_ycq,enable_ys,enable_pdstm,enable_youloop,enable_youmute,enable_ytlocalqueue,info_note,tweak_version
+          exclude_inputs: bundle_id,display_name,enable_demc,enable_ryd,enable_ytabc,enable_youpip,enable_yq,enable_ytuhd,enable_ytweaks,enable_gonerino,enable_youspeed,enable_ytlcm,enable_VolumeBoostYT,enable_YouGetCaption,enable_ycq,enable_ys,enable_pdstm,enable_youloop,enable_youmute,enable_ytlocalqueue,enable_ytgifbar,info_note,tweak_version
           
 
       - name: Download and validate IPA
@@ -228,11 +228,11 @@ jobs:
              [ "${{ inputs.enable_VolumeBoostYT }}" = "false" ] && \
              [ "${{ inputs.enable_YouGetCaption }}" = "false" ] && \
              [ "${{ inputs.enable_ytpf }}" = "false" ] && \
-             [ "${{ inputs.enable_ytpfBETA }}" = "false" ]
              [ "${{ inputs.enable_ycq }}" = "false" ] && \
              [ "${{ inputs.enable_ys }}" = "false" ] && \
              [ "${{ inputs.enable_youloop }}" = "false" ] && \
              [ "${{ inputs.enable_youmute }}" = "false" ] && \
+             [ "${{ inputs.enable_ytpfBETA }}" = "false" ] && \\
              [ "${{ inputs.enable_ytgifbar }}" = "false" ]; then
             
             echo "RELEASE_PREFIX=YTPlus" >> $GITHUB_ENV
@@ -243,14 +243,17 @@ jobs:
       - name: Install cyan
         run: pipx install --force https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
 
-      - name: Inject tweaks into IPA
+      - name: Inject Vural and Umran IPAs
         run: |
+          set -euo pipefail
           tweaks="ytplus.deb OpenYoutubeSafariExtension.appex"
           for f in *.deb; do
             [ -f "$f" ] && tweaks="$tweaks $f"
           done
-          cyan -i youtube.ipa -o ${{ env.RELEASE_PREFIX }}_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa -uwef $tweaks -n "${{ inputs.display_name }}" -b ${{ inputs.bundle_id }}
-  
+
+          cyan -i youtube.ipa -o "Vural-Umran_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" -uwef $tweaks -n "Vural♾️Ümran" -b "${{ inputs.bundle_id }}"
+          cyan -i youtube.ipa -o "Umran-Vural_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" -uwef $tweaks -n "Ümran♾️Vural" -b "${{ inputs.bundle_id }}"
+          
       - name: Prepare Releases Notes
         run: |
           sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
@@ -263,33 +266,32 @@ jobs:
           sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
           .github/RELEASE_TEMPLATE/Release_Notes_YT20.21.6.md > release_notes_prepared_ios_15.md
           fi
-
+          
       - name: Prepare Releases Notes For iOS 16
         run: |
           if [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-          
-          sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
-          .github/RELEASE_TEMPLATE/Release_Notes_YT21.33.6.md > release_notes_prepared_ios_16.md
+            sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \\
+            .github/RELEASE_TEMPLATE/Release_Notes_YT21.33.6.md > release_notes_prepared_ios_16.md
           fi
-          
+
       - name: Choose Releases Notes
         run: |
           if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
-           echo "NOTES_SELECTED=release_notes_prepared_ios_15.md" >> $GITHUB_ENV
+            echo "NOTES_SELECTED=release_notes_prepared_ios_15.md" >> $GITHUB_ENV
           elif [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-           echo "NOTES_SELECTED=release_notes_prepared_ios_16.md" >> $GITHUB_ENV
+            echo "NOTES_SELECTED=release_notes_prepared_ios_16.md" >> $GITHUB_ENV
           else
-           echo "NOTES_SELECTED=release_notes_prepared.md" >> $GITHUB_ENV
+            echo "NOTES_SELECTED=release_notes_prepared.md" >> $GITHUB_ENV
           fi
 
       - name: Define compatibility app in release title
         run: |
           if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
-           echo "IOS_COMPATIBILITY=(iOS 15+)" >> $GITHUB_ENV
+            echo "IOS_COMPATIBILITY=(iOS 15+)" >> $GITHUB_ENV
           elif [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-           echo "IOS_COMPATIBILITY=(iOS 16+)" >> $GITHUB_ENV
+            echo "IOS_COMPATIBILITY=(iOS 16+)" >> $GITHUB_ENV
           else
-           echo "IOS_COMPATIBILITY=" >> $GITHUB_ENV
+            echo "IOS_COMPATIBILITY=" >> $GITHUB_ENV
           fi
 
       - name: Upload to GitHub Releases
@@ -297,10 +299,229 @@ jobs:
         with:
           tag_name: ${{ inputs.tweak_version }}_${{ env.YT_VERSION }}(${{ github.run_number }})
           name: ${{ env.RELEASE_PREFIX }} ${{ inputs.tweak_version }} and ${{ env.YT_VERSION }} ${{ env.IOS_COMPATIBILITY }}
-          files: ${{ env.RELEASE_PREFIX }}_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa
-          draft: true
+          files: |
+            Vural-Umran_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa
+            Umran-Vural_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa
+          draft: false
           body_path: ${{ env.NOTES_SELECTED }}
 
       - name: Output Release URL
         run: |
-          echo "::notice::🚀Build completed! Release available at: https://github.com/${{ github.repository }}/releases"
+          echo "::notice::🚀Build completed! Release available at: https://github.com/${{ github.repository }}/releases" 
+
+      - name: Checkout source repository
+        uses: actions/checkout@v6.0.2
+        with:
+          repository: ${{ github.repository }}
+          ref: main
+          path: source-repo
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      
+      - name: Download app icon
+        run: |
+          set -euo pipefail
+          mkdir -p source-repo/assets
+
+          curl -fsSL "https://itunes.apple.com/lookup?bundleId=com.google.ios.youtube" \
+            -o app-info.json
+
+          python3 - <<'PY'
+          import json
+          from urllib.request import urlretrieve
+
+          with open("app-info.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          if not data.get("results"):
+              raise SystemExit("App Store icon not found")
+
+          icon_url = data["results"][0].get("artwork512") or data["results"][0].get("artworkUrl512")
+          if not icon_url:
+              raise SystemExit("Icon URL missing")
+
+          urlretrieve(icon_url, "source-repo/assets/maxtube-icon.png")
+          print("App icon downloaded successfully")
+          PY
+
+      
+      - name: Update AltStore source
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RUN_NUMBER: ${{ github.run_number }}
+          YT_VERSION: ${{ env.YT_VERSION }}
+          TWEAK_VERSION: ${{ inputs.tweak_version }}
+          BUNDLE_ID: ${{ inputs.bundle_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from urllib.parse import quote
+          from urllib.request import Request, urlopen
+
+          repository = os.environ["REPOSITORY"]
+          run = os.environ["RUN_NUMBER"]
+          yt = os.environ["YT_VERSION"]
+          tweak = os.environ["TWEAK_VERSION"]
+          bundle = os.environ["BUNDLE_ID"]
+
+          tag = f"{tweak}_{yt}({run})"
+
+          # Read the published release and use its canonical asset URLs.
+          release_api = (
+              f"https://api.github.com/repos/{repository}/releases/tags/"
+              f"{quote(tag, safe='')}"
+          )
+          request = Request(
+              release_api,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "X-GitHub-Api-Version": "2022-11-28"
+              }
+          )
+          with urlopen(request) as response:
+              release_data = json.load(response)
+
+          release_assets = release_data.get("assets", [])
+          print("Release tag:", tag)
+          print("Release asset count:", len(release_assets))
+          print("Release asset names:", [
+          item.get("name") for item in release_assets
+          ])
+          
+          version = f"{yt}-{tweak}.{run}"
+          date = datetime.now(timezone.utc).isoformat(
+              timespec="seconds"
+          ).replace("+00:00", "Z")
+
+          icon_url = (
+              f"https://raw.githubusercontent.com/"
+              f"{repository}/main/assets/maxtube-icon.png"
+          )
+
+          repo = Path("source-repo/vuralsacan.json")
+
+          if repo.exists():
+              data = json.loads(repo.read_text(encoding="utf-8"))
+          else:
+              data = {
+                  "name": "MaxTube",
+                  "identifier": "com.haspsoftware.maxtube.source",
+                  "apps": [],
+                  "news": []
+              }
+
+          builds = [
+              {
+                  "name": "Vural♾️Ümran",
+                  "filename": "Vural-Umran",
+              },
+              {
+                  "name": "Ümran♾️Vural",
+                  "filename": "Umran-Vural",
+              }
+          ]
+
+          for index, build in enumerate(builds):
+              app_name = build["name"]
+              ipa = f'{build["filename"]}_{yt}_{tweak}.ipa'
+              ipa_path = Path(ipa)
+
+              if not ipa_path.is_file():
+                  raise FileNotFoundError(f"IPA not found: {ipa}")
+
+              asset = next(
+                  (
+                      item for item in release_assets
+                      if item.get("label") == ipa or item.get("name") == ipa
+                  ),
+                  None
+              )
+              if asset is None:
+                  available = ", ".join(
+                      item.get("label") or item.get("name", "")
+                      for item in release_assets
+                  )
+                  raise RuntimeError(
+                      f"Release asset not found for {ipa}. "
+                      f"Available assets: {available}"
+                  )
+
+              download_url = asset["browser_download_url"]
+
+              app = next(
+                  (
+                      item for item in data["apps"]
+                      if item.get("bundleIdentifier") == bundle
+                      and item.get("name") == app_name
+                  ),
+                  None
+              )
+
+              # Eski tek uygulama kaydını ilk uygulamaya dönüştür.
+              if app is None and index == 0:
+                  app = next(
+                      (
+                          item for item in data["apps"]
+                          if item.get("bundleIdentifier") == bundle
+                      ),
+                      None
+                  )
+
+              if app is None:
+                  app = {
+                      "name": app_name,
+                      "bundleIdentifier": bundle,
+                      "developerName": app_name,
+                      "subtitle": app_name,
+                      "localizedDescription": f"{app_name} IPA build.",
+                      "tintColor": "#E62117",
+                      "category": "entertainment",
+                      "versions": []
+                  }
+                  data["apps"].append(app)
+
+              app["name"] = app_name
+              app["bundleIdentifier"] = bundle
+              app["developerName"] = app_name
+              app["subtitle"] = app_name
+              app["iconURL"] = icon_url
+
+              versions = app.setdefault("versions", [])
+              versions[:] = [
+                  item for item in versions
+                  if item.get("version") != version
+              ]
+
+              versions.insert(0, {
+                  "version": version,
+                  "date": date,
+                  "downloadURL": download_url,
+                  "size": ipa_path.stat().st_size
+              })
+
+              print(f"Updated {app_name}: {download_url}")
+
+          repo.write_text(
+              json.dumps(data, indent=2, ensure_ascii=False) + "\n",
+              encoding="utf-8"
+          )
+          PY
+
+          git -C source-repo config user.name "github-actions[bot]"
+          git -C source-repo config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git -C source-repo add vuralsacan.json assets/maxtube-icon.png
+
+          if ! git -C source-repo diff --cached --quiet; then
+            git -C source-repo commit -m "Update AltStore source"
+            git -C source-repo push origin HEAD:main
+          else
+            echo "No changes to commit."
+          fi
