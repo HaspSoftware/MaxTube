@@ -232,7 +232,7 @@ jobs:
              [ "${{ inputs.enable_ys }}" = "false" ] && \
              [ "${{ inputs.enable_youloop }}" = "false" ] && \
              [ "${{ inputs.enable_youmute }}" = "false" ] && \
-             [ "${{ inputs.enable_ytpfBETA }}" = "false" ] && \\
+             [ "${{ inputs.enable_ytpfBETA }}" = "false" ] && \
              [ "${{ inputs.enable_ytgifbar }}" = "false" ]; then
             
             echo "RELEASE_PREFIX=YTPlus" >> $GITHUB_ENV
@@ -253,46 +253,44 @@ jobs:
 
           cyan -i youtube.ipa -o "Vural-Umran_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" -uwef $tweaks -n "Vural♾️Ümran" -b "${{ inputs.bundle_id }}"
           cyan -i youtube.ipa -o "Umran-Vural_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" -uwef $tweaks -n "Ümran♾️Vural" -b "${{ inputs.bundle_id }}"
+
+      - name: Set minimum iOS version to 17.0 in both IPAs
+        run: |
+          set -euo pipefail
+
+          for ipa in \
+            "Vural-Umran_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" \
+            "Umran-Vural_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa"; do
+
+            workdir="$(mktemp -d)"
+            unzip -q "$ipa" -d "$workdir"
+            plist="$workdir/Payload/YouTube.app/Info.plist"
+
+            if [ ! -f "$plist" ]; then
+              echo "::error::YouTube Info.plist not found in $ipa"
+              exit 1
+            fi
+
+            if /usr/libexec/PlistBuddy -c "Set :MinimumOSVersion 17.0" "$plist" 2>/dev/null; then
+              echo "Updated MinimumOSVersion in $ipa"
+            else
+              /usr/libexec/PlistBuddy -c "Add :MinimumOSVersion string 17.0" "$plist"
+            fi
+
+            rm -f "$ipa"
+            (cd "$workdir" && /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload "$GITHUB_WORKSPACE/$ipa")
+            rm -rf "$workdir"
+
+            unzip -tq "$ipa"
+            echo "Verified $ipa: MinimumOSVersion=17.0"
+          done
           
       - name: Prepare Releases Notes
         run: |
           sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
           .github/RELEASE_TEMPLATE/Release_Notes.md > release_notes_prepared.md
-
-      - name: Prepare Releases Notes For iOS 15
-        run: |
-          if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
-          
-          sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \
-          .github/RELEASE_TEMPLATE/Release_Notes_YT20.21.6.md > release_notes_prepared_ios_15.md
-          fi
-          
-      - name: Prepare Releases Notes For iOS 16
-        run: |
-          if [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-            sed "s/%yt_version%/${{ env.YT_VERSION }}/g; s/%ytlite_version%/${{ inputs.tweak_version }}/g; s/%release_prefix%/${{ env.RELEASE_PREFIX }}/g" \\
-            .github/RELEASE_TEMPLATE/Release_Notes_YT21.33.6.md > release_notes_prepared_ios_16.md
-          fi
-
-      - name: Choose Releases Notes
-        run: |
-          if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
-            echo "NOTES_SELECTED=release_notes_prepared_ios_15.md" >> $GITHUB_ENV
-          elif [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-            echo "NOTES_SELECTED=release_notes_prepared_ios_16.md" >> $GITHUB_ENV
-          else
-            echo "NOTES_SELECTED=release_notes_prepared.md" >> $GITHUB_ENV
-          fi
-
-      - name: Define compatibility app in release title
-        run: |
-          if [ "${{ env.YT_VERSION }}" = "20.21.6" ]; then
-            echo "IOS_COMPATIBILITY=(iOS 15+)" >> $GITHUB_ENV
-          elif [ "${{ env.YT_VERSION }}" = "21.33.6" ]; then
-            echo "IOS_COMPATIBILITY=(iOS 16+)" >> $GITHUB_ENV
-          else
-            echo "IOS_COMPATIBILITY=" >> $GITHUB_ENV
-          fi
+          echo "NOTES_SELECTED=release_notes_prepared.md" >> $GITHUB_ENV
+          echo "IOS_COMPATIBILITY=(iOS 17+)" >> $GITHUB_ENV
 
       - name: Upload to GitHub Releases
         uses: softprops/action-gh-release@v3
