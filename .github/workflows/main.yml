@@ -245,11 +245,29 @@ jobs:
 
       - name: Inject Vural and Umran IPAs
         run: |
-          set -euo pipefail
-          tweaks="ytplus.deb OpenYoutubeSafariExtension.appex"
-          for f in *.deb; do
-            [ -f "$f" ] && tweaks="$tweaks $f"
-          done
+         set -euo pipefail
+
+         tweaks="ytplus.deb OpenYoutubeSafariExtension.appex"
+
+         # YTLocalQueue paketini önce ekle
+         for f in *.deb; do
+          [ -f "$f" ] || continue
+
+          if echo "$f" | grep -qi 'localqueue'; then
+           tweaks="$tweaks $f"
+          fi
+         done
+
+         # Diğer DEB paketlerini ekle
+         for f in *.deb; do
+          [ -f "$f" ] || continue
+
+          if ! echo "$f" | grep -qi 'localqueue'; then
+           tweaks="$tweaks $f"
+          fi
+         done
+
+          echo "Tweak injection order: $tweaks"
 
           cyan -i youtube.ipa -o "Vural-Umran_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" -uwef $tweaks -n "Vural♾️Ümran" -b "${{ inputs.bundle_id }}"
           cyan -i youtube.ipa -o "Umran-Vural_${{ env.YT_VERSION }}_${{ inputs.tweak_version }}.ipa" -uwef $tweaks -n "Ümran♾️Vural" -b "${{ inputs.bundle_id }}"
