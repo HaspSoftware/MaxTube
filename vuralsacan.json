@@ -12,6 +12,12 @@
       "category": "entertainment",
       "versions": [
         {
+          "version": "21.51.1-6.0.3.1",
+          "date": "2026-12-29T20:59:37Z",
+          "downloadURL": "https://github.com/HaspSoftware/MaxTube/releases/download/6.0.3_21.51.1%281%29/Vural-Umran_21.51.1_6.0.3.ipa",
+          "size": 157370643
+        },
+        {
           "version": "21.51.1-6.0.12",
           "date": "2026-12-25T07:06:50Z",
           "downloadURL": "https://github.com/HaspSoftware/MaxTube/releases/download/6.0_21.51.1%2812%29/Vural-Umran_21.51.1_6.0.ipa",
@@ -137,6 +143,12 @@
       "tintColor": "#E62117",
       "category": "entertainment",
       "versions": [
+        {
+          "version": "21.51.1-6.0.3.1",
+          "date": "2026-12-29T20:59:37Z",
+          "downloadURL": "https://github.com/HaspSoftware/MaxTube/releases/download/6.0.3_21.51.1%281%29/Umran-Vural_21.51.1_6.0.3.ipa",
+          "size": 157370644
+        },
         {
           "version": "21.51.1-6.0.12",
           "date": "2026-12-25T07:06:50Z",
